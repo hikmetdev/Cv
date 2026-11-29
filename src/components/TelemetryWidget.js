@@ -10,8 +10,13 @@ function createSeedLogs(lang) {
   ];
 }
 
-export default function TelemetryWidget({ lang, data }) {
-  const [activeMode, setActiveMode] = useState('siha'); // 'siha' | 'ika'
+export default function TelemetryWidget({ lang, data, controlledMode, onModeChange }) {
+  const [internalMode, setInternalMode] = useState('siha'); // 'siha' | 'ika'
+  const activeMode = controlledMode || internalMode;
+  const setActiveMode = (nextMode) => {
+    setInternalMode(nextMode);
+    onModeChange?.(nextMode);
+  };
   const [threatActive, setThreatActive] = useState(false);
   const [emergencyManeuver, setEmergencyManeuver] = useState(false);
   const [lidarRange, setLidarRange] = useState(130);

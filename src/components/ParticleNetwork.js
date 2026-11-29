@@ -4,28 +4,33 @@ export default function ParticleNetwork() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    const prefersReducedMotion = typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
     const particles = [];
-    const count = Math.min(Math.floor((width * height) / 18000), 75);
+    const count = Math.min(Math.floor((width * height) / 24000), 55);
 
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        size: Math.random() * 1.8 + 1,
-        color: Math.random() > 0.4 ? 'rgba(0, 240, 255,' : 'rgba(129, 140, 248,'
+        vx: (Math.random() - 0.5) * 0.32,
+        vy: (Math.random() - 0.5) * 0.32,
+        size: Math.random() * 1.5 + 0.8,
+        color: Math.random() > 0.4 ? 'rgba(0, 212, 255,' : 'rgba(56, 189, 248,'
       });
     }
 
-    let mouse = { x: -1000, y: -1000 };
+    const mouse = { x: -1000, y: -1000 };
 
     const handleMouseMove = (e) => {
       mouse.x = e.clientX;
@@ -44,7 +49,6 @@ export default function ParticleNetwork() {
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Connect near particles
       for (let i = 0; i < particles.length; i++) {
         const p1 = particles[i];
         p1.x += p1.vx;
@@ -53,35 +57,28 @@ export default function ParticleNetwork() {
         if (p1.x < 0 || p1.x > width) p1.vx *= -1;
         if (p1.y < 0 || p1.y > height) p1.vy *= -1;
 
-        // Draw particle
-        ctx.fillStyle = p1.color + ' 0.7)';
+        ctx.fillStyle = `${p1.color} 0.45)`;
         ctx.beginPath();
         ctx.arc(p1.x, p1.y, p1.size, 0, Math.PI * 2);
         ctx.fill();
 
-        // Check distance to mouse
-        const dxm = mouse.x - p1.x;
-        const dym = mouse.y - p1.y;
-        const distMouse = Math.hypot(dxm, dym);
-        if (distMouse < 140) {
-          ctx.strokeStyle = `rgba(0, 240, 255, ${0.4 * (1 - distMouse / 140)})`;
-          ctx.lineWidth = 1;
+        const distMouse = Math.hypot(mouse.x - p1.x, mouse.y - p1.y);
+        if (distMouse < 130) {
+          ctx.strokeStyle = `rgba(0, 212, 255, ${0.26 * (1 - distMouse / 130)})`;
+          ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(mouse.x, mouse.y);
           ctx.stroke();
         }
 
-        // Connect with other particles
         for (let j = i + 1; j < particles.length; j++) {
           const p2 = particles[j];
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          const dist = Math.hypot(dx, dy);
+          const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
 
-          if (dist < 110) {
-            ctx.strokeStyle = `rgba(0, 240, 255, ${0.15 * (1 - dist / 110)})`;
-            ctx.lineWidth = 0.8;
+          if (dist < 105) {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - dist / 105)})`;
+            ctx.lineWidth = 0.7;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);

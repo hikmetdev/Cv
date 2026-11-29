@@ -1,6 +1,6 @@
 {
-  "short_name": "Hikmet",
-  "name": "Hikmet Alanl? Engineering Portfolio",
+  "short_name": "Hikmet Alanlı",
+  "name": "Hikmet Alanlı Engineering Portfolio",
   "icons": [
     {
       "src": "favicon.svg",
@@ -11,6 +11,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#101827",
-  "background_color": "#101827"
+  "theme_color": "#050811",
+  "background_color": "#050811"
 }

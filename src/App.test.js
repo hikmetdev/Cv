@@ -2,34 +2,80 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders portfolio sections, project details, and downloadable CV link', () => {
+test('renders portfolio sections, hero expertise areas, skills, and project detail modal template', () => {
   render(<App />);
 
   expect(screen.getByRole('heading', { name: /Hikmet Alanlı/i, level: 1 })).toBeInTheDocument();
+  [
+    'Autonomous Systems',
+    'Robotics',
+    'Artificial Intelligence',
+    'Computer Vision',
+    'Software Engineering'
+  ].forEach(area => {
+    expect(screen.getAllByText(area).length).toBeGreaterThan(0);
+  });
+
+  expect(document.querySelector('#projects')).toBeInTheDocument();
   expect(document.querySelector('#experience')).toBeInTheDocument();
   expect(document.querySelector('#skills')).toBeInTheDocument();
-  expect(document.querySelector('#projects')).toBeInTheDocument();
+  expect(document.querySelector('#education')).toBeInTheDocument();
   expect(document.querySelector('.hero-avatar-col .artwork-caption')).not.toBeInTheDocument();
   expect(document.querySelector('.project-card .artwork-caption')).toBeInTheDocument();
-  ['Yapay Zekâ', 'Robotik', 'Bilgisayarlı Görü', 'Backend', 'Yazılım Mühendisliği'].forEach(name => {
+
+  [
+    'Programlama',
+    'Backend',
+    'Frontend',
+    'Robotics',
+    'Simulation',
+    'Computer Vision',
+    'AI',
+    'Tools'
+  ].forEach(name => {
     expect(screen.getByRole('heading', { name })).toBeInTheDocument();
   });
-  expect(document.querySelectorAll('.project-card')).toHaveLength(6);
+
+  // Ensure all 8 engineering projects render, including SİHA, İKA, Smart Security, Digital Twin, and ÜniMaliyet
+  expect(document.querySelectorAll('.project-card')).toHaveLength(8);
+  expect(screen.getAllByText(/TEKNOFEST Savaşan İHA \/ SİHA/i).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/İKA – İnsansız Kara Aracı/i).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/Yapay Zekâ Destekli Akıllı Güvenlik Sistemi/i).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/ÜniMaliyet/i).length).toBeGreaterThan(0);
+
+  // Experience & team contributions
+  expect(screen.getByText(/ANAYURT SAVUNMA VE TEKNOLOJİ/i)).toBeInTheDocument();
+  expect(screen.getByText(/CAPSULE OMEGA İHA ÇALIŞMALARI/i)).toBeInTheDocument();
+  expect(screen.getByText(/SÜİAT-SİHA TAKIMI/i)).toBeInTheDocument();
+
+  // CV download & contact links
   const cvLink = screen.getByRole('link', { name: 'CV PDF dosyasını indir' });
   expect(cvLink).toHaveAttribute('href', expect.stringMatching(/cv\.pdf$/i));
   expect(cvLink).toHaveAttribute('download', 'Hikmet_Alanli_CV.pdf');
   expect(screen.getByRole('link', { name: '+90 531 451 53 30' })).toHaveAttribute('href', 'tel:+905314515330');
   expect(screen.getByRole('link', { name: 'halanli025@gmail.com' })).toHaveAttribute('href', 'mailto:halanli025@gmail.com');
-  expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/hikmetdev');
-  expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('target', '_blank');
+  expect(screen.getAllByRole('link', { name: 'GitHub' }).length).toBeGreaterThanOrEqual(2);
+  expect(screen.getAllByRole('link', { name: 'LinkedIn' }).length).toBeGreaterThanOrEqual(2);
   expect(screen.getByText(/Gerçek araca veya telemetri bağlantısı yoktur/)).toBeInTheDocument();
 
+  // Open first project (SİHA) and verify unified 10-part template sections
   fireEvent.click(document.querySelector('.project-card'));
   expect(screen.getByRole('dialog')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Proje Amacı' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Kişisel Katkı' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Test ve Doğrulama' })).toBeInTheDocument();
+  [
+    'Proje Amacı',
+    'Çözdüğü Problem',
+    'Kişisel Katkı',
+    'Sistem Mimarisi',
+    'Yazılım ve Algoritma Detayları',
+    'Geliştirme Süreci',
+    'Test ve Simülasyon Sonuçları',
+    'Proje Görselleri ve Videoları',
+    'Kullanılan Teknolojiler'
+  ].forEach(sectionTitle => {
+    expect(screen.getByRole('heading', { name: sectionTitle })).toBeInTheDocument();
+  });
   expect(screen.getByText(/projeye özel depo bağlantısı paylaşılmamış/)).toBeInTheDocument();
+
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

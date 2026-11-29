@@ -2150,6 +2150,7 @@ button { font: inherit; }
 .project-artwork { width:100%; min-width:0; overflow:hidden; margin:12px 0 18px; padding:12px; border:1px solid rgba(232,237,244,.1); border-radius:12px; background:linear-gradient(135deg,rgba(8,17,30,.82),rgba(22,39,59,.88)); color:#9db1c8; }
 .project-artwork.compact { margin:8px 0 14px; padding:8px; }
 .project-artwork svg { display:block; width:100%; height:auto; color:#7790aa; }
+.project-artwork-image { display:block; width:100%; height:auto; border-radius:7px; }
 .project-artwork svg text { fill:#aebfd2; font:10px 'JetBrains Mono',monospace; letter-spacing:.04em; }
 .artwork-topline,.artwork-caption { display:flex; justify-content:space-between; gap:8px; color:#8ea6c0; font: .58rem 'JetBrains Mono',monospace; letter-spacing:.06em; }
 .artwork-caption { justify-content:flex-start; margin-top:4px; font-size:.54rem; }

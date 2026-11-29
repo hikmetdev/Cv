@@ -328,13 +328,25 @@ export default function ProjectArtwork({ id, lang, compact = false, showCaption 
 
   return (
     <div className={`project-artwork ${compact ? 'compact' : ''}`} role="img" aria-label={`${title}. ${disclosure}`}>
-      <div className="artwork-topline">
-        <span>{code}</span>
-        <span>{meta.fig}</span>
-      </div>
-      <svg viewBox="0 0 640 250" aria-hidden="true" focusable="false">
-        {renderDiagram()}
-      </svg>
+      {id === 'ika' || id === 'siha' ? (
+        <img
+          className="project-artwork-image"
+          src={`${process.env.PUBLIC_URL}/${id === 'ika' ? '1' : '2'}.png`}
+          alt={isTr
+            ? (id === 'ika' ? 'İKA Gazebo simülasyonu, telemetri ve LiDAR arayüzleri' : 'SİHA Gazebo uçuş simülasyonu, yer kontrol ve telemetri arayüzleri')
+            : (id === 'ika' ? 'UGV Gazebo simulation, telemetry, and LiDAR interfaces' : 'UAV Gazebo flight simulation, ground control, and telemetry interfaces')}
+        />
+      ) : (
+        <>
+          <div className="artwork-topline">
+            <span>{code}</span>
+            <span>{meta.fig}</span>
+          </div>
+          <svg viewBox="0 0 640 250" aria-hidden="true" focusable="false">
+            {renderDiagram()}
+          </svg>
+        </>
+      )}
       {showCaption && <div className="artwork-caption">{disclosure}</div>}
     </div>
   );

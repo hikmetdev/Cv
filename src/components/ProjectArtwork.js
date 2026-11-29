@@ -9,7 +9,7 @@ const artworkKinds = {
   accounting: { code: 'DESKTOP / SQL', codeTr: 'MASAÜSTÜ / SQL', title: 'BUSINESS SOFTWARE · SYSTEM MAP', titleTr: 'İŞ YAZILIMI · SİSTEM ŞEMASI' }
 };
 
-export default function ProjectArtwork({ id, lang, compact = false }) {
+export default function ProjectArtwork({ id, lang, compact = false, showCaption = true }) {
   const instanceId = useId().replace(/:/g, '');
   const meta = artworkKinds[id] || artworkKinds['digital-twin'];
   const title = lang === 'tr' ? meta.titleTr : meta.title;
@@ -51,7 +51,7 @@ export default function ProjectArtwork({ id, lang, compact = false }) {
           ))}
         </>}
       </svg>
-      <div className="artwork-caption">{lang === 'tr' ? 'ŞEMATİK GÖRSEL · PERFORMANS SONUCU GÖSTERMEZ' : 'SCHEMATIC VISUAL · NO PERFORMANCE CLAIM'}</div>
+      {showCaption && <div className="artwork-caption">{lang === 'tr' ? 'ŞEMATİK GÖRSEL · PERFORMANS SONUCU GÖSTERMEZ' : 'SCHEMATIC VISUAL · NO PERFORMANCE CLAIM'}</div>}
     </div>
   );
 }

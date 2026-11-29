@@ -218,7 +218,7 @@ function App() {
                   />
                 </div>
               </div>
-              <ProjectArtwork id="siha" lang={lang} compact />
+              <ProjectArtwork id="siha" lang={lang} compact showCaption={false} />
             </div>
           </div>
         </section>

@@ -9,6 +9,8 @@ test('renders portfolio sections, project details, and downloadable CV link', ()
   expect(document.querySelector('#experience')).toBeInTheDocument();
   expect(document.querySelector('#skills')).toBeInTheDocument();
   expect(document.querySelector('#projects')).toBeInTheDocument();
+  expect(document.querySelector('.hero-avatar-col .artwork-caption')).not.toBeInTheDocument();
+  expect(document.querySelector('.project-card .artwork-caption')).toBeInTheDocument();
   ['Yapay Zekâ', 'Robotik', 'Bilgisayarlı Görü', 'Backend', 'Yazılım Mühendisliği'].forEach(name => {
     expect(screen.getByRole('heading', { name })).toBeInTheDocument();
   });

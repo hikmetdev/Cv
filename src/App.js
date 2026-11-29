@@ -21,8 +21,8 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = lang === 'tr'
-      ? 'Hikmet Alanlı | Havacılık, Yapay Zekâ ve Robotik Mühendisliği'
-      : 'Hikmet Alanlı | Aerospace, AI & Robotics Engineering';
+      ? 'Hikmet Alanlı |'
+      : 'Hikmet Alanlı | ';
     const description = lang === 'tr'
       ? 'Hikmet Alanlı portföyü: havacılık, savunma teknolojileri, yapay zekâ ve robotik mühendisliği projeleri.'
       : 'Hikmet Alanlı portfolio: aerospace, defense technology, artificial intelligence, and robotics engineering projects.';

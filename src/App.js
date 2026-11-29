@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 import pp from './pp.jpg';
 import { cvData } from './data/cvData';
-import ParticleNetwork from './components/ParticleNetwork';
 import TelemetryWidget from './components/TelemetryWidget';
 import ProjectModal from './components/ProjectModal';
+import ProjectArtwork from './components/ProjectArtwork';
 
 function App() {
   const [lang, setLang] = useState('tr'); // 'tr' | 'en'
@@ -14,6 +14,7 @@ function App() {
   const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const t = cvData[lang];
 
@@ -22,6 +23,13 @@ function App() {
     document.title = lang === 'tr'
       ? 'Hikmet Alanlı | Havacılık, Yapay Zekâ ve Robotik Mühendisliği'
       : 'Hikmet Alanlı | Aerospace, AI & Robotics Engineering';
+    const description = lang === 'tr'
+      ? 'Hikmet Alanlı portföyü: havacılık, savunma teknolojileri, yapay zekâ ve robotik mühendisliği projeleri.'
+      : 'Hikmet Alanlı portfolio: aerospace, defense technology, artificial intelligence, and robotics engineering projects.';
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'tr' ? 'tr_TR' : 'en_US');
   }, [lang]);
 
   useEffect(() => {
@@ -49,15 +57,35 @@ function App() {
     setTimeout(() => setFormSent(false), 4000);
   };
 
+  const innova = t.experience.items.find(item => item.id === 'innova');
+  const aiCopilotProject = {
+    id: 'ai-copilot', category: 'ai',
+    title: lang === 'tr' ? 'Yapay Zekâ Destekli Operatör Sistemleri' : 'AI Assisted Operator Systems',
+    badge: lang === 'tr' ? 'İnnova Stajı · AI Ar-Ge' : 'Innova Internship · AI R&D',
+    shortDesc: lang === 'tr' ? 'YOLO/VLM algıları, telemetri ve RAG tabanlı ajan akışını operatör arayüzünde birleştirme.' : 'Unifying YOLO/VLM perception, telemetry, and RAG based agent flows in an operator interface.',
+    fullDesc: innova?.highlights.join(' ') || '',
+    tags: ['Python', 'RAG', 'ReAct', 'ChromaDB', 'MCP', 'YOLO', 'VLM', 'PyQt'],
+    keyFeatures: innova?.highlights || [],
+    github: t.contact.github
+  };
+  const allProjects = [...t.projects.items, aiCopilotProject];
   const filteredProjects = activeCategory === 'all'
-    ? t.projects.items
-    : t.projects.items.filter(p => p.category === activeCategory);
+    ? allProjects
+    : allProjects.filter(p => p.category === activeCategory);
+
+  const skillSource = Object.fromEntries(t.skills.categories.map(category => [category.id, category]));
+  const visionSkills = [...(skillSource.agentic?.skills || []), ...(skillSource.robotics?.skills || [])]
+    .filter(skill => /VLM|YOLO|Computer Vision|Görüntü İşleme/i.test(`${skill.name} ${skill.tag}`));
+  const skillGroups = [
+    { id: 'ai', title: lang === 'tr' ? 'Yapay Zekâ' : 'Artificial Intelligence', description: lang === 'tr' ? 'LLM ajanları, RAG ve çoklu model entegrasyonu.' : 'LLM agents, RAG, and multimodal integration.', skills: (skillSource.agentic?.skills || []).filter(skill => !/VLM|YOLO/i.test(`${skill.name} ${skill.tag}`)), projects: ['digital-twin', 'ai-copilot'] },
+    { id: 'robotics', title: lang === 'tr' ? 'Robotik' : 'Robotics', description: lang === 'tr' ? 'Hava ve kara araçlarında otonom seyrüsefer.' : 'Autonomous navigation for aerial and ground vehicles.', skills: (skillSource.robotics?.skills || []).filter(skill => !/Computer Vision|Görüntü İşleme|YOLO/i.test(`${skill.name} ${skill.tag}`)), projects: ['siha', 'ika'] },
+    { id: 'computer-vision', title: lang === 'tr' ? 'Bilgisayarlı Görü' : 'Computer Vision', description: lang === 'tr' ? 'Görüntü algılama ve görsel dil modeli bileşenleri.' : 'Visual perception and vision-language components.', skills: visionSkills, projects: ['ika', 'ai-copilot'] },
+    { id: 'backend', title: 'Backend', description: lang === 'tr' ? 'REST servisleri, .NET ve ilişkisel veri katmanı.' : 'REST services, .NET, and relational data systems.', skills: skillSource.backend?.skills || [], projects: ['call-center'] },
+    { id: 'software-engineering', title: lang === 'tr' ? 'Yazılım Mühendisliği' : 'Software Engineering', description: lang === 'tr' ? 'Geliştirme araçları, entegrasyon ve SDLC.' : 'Engineering tools, integration, and SDLC.', skills: skillSource.devops?.skills || [], projects: ['call-center', 'accounting'] }
+  ];
 
   return (
     <div className="app-root">
-      {/* Interactive Constellation / Particle Backdrop */}
-      <ParticleNetwork />
-
       {/* Glassmorphic Navbar */}
       <header className={`site-navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
@@ -67,16 +95,20 @@ function App() {
             <span className="logo-bracket">]</span>
           </a>
 
-          <nav className="nav-links">
-            <a href="#about">{t.nav.about}</a>
-            <a href="#telemetry">Simülatör</a>
-            <a href="#experience">{t.nav.experience}</a>
-          <a href="#skills">{t.nav.skills}</a>
-          <a href="#projects">{t.nav.projects}</a>
-            <a href="#contact">{t.nav.contact}</a>
+          <nav id="mobile-navigation" className={`nav-links ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label={lang === 'tr' ? 'Ana gezinme' : 'Main navigation'}>
+            <a href="#about" onClick={() => setMobileMenuOpen(false)}>{t.nav.about}</a>
+            <a href="#telemetry" onClick={() => setMobileMenuOpen(false)}>{lang === 'tr' ? 'Simülatör' : 'Simulator'}</a>
+            <a href="#experience" onClick={() => setMobileMenuOpen(false)}>{t.nav.experience}</a>
+            <a href="#education" onClick={() => setMobileMenuOpen(false)}>{lang === 'tr' ? 'Eğitim' : 'Education'}</a>
+            <a href="#skills" onClick={() => setMobileMenuOpen(false)}>{t.nav.skills}</a>
+            <a href="#projects" onClick={() => setMobileMenuOpen(false)}>{t.nav.projects}</a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)}>{t.nav.contact}</a>
           </nav>
 
           <div className="nav-actions">
+            <button type="button" className="mobile-menu-toggle" aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? (lang === 'tr' ? 'Menüyü kapat' : 'Close menu') : (lang === 'tr' ? 'Menüyü aç' : 'Open menu')}>
+              <span></span><span></span><span></span>
+            </button>
             {/* Language Switcher */}
             <div className="lang-toggle-group">
               <button
@@ -84,6 +116,7 @@ function App() {
                 className={`lang-btn ${lang === 'tr' ? 'active' : ''}`}
                 onClick={() => setLang('tr')}
                 title="Türkçe"
+                aria-pressed={lang === 'tr'}
               >
                 TR
               </button>
@@ -92,6 +125,7 @@ function App() {
                 className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
                 onClick={() => setLang('en')}
                 title="English"
+                aria-pressed={lang === 'en'}
               >
                 EN
               </button>
@@ -102,8 +136,7 @@ function App() {
               href={`${process.env.PUBLIC_URL || ''}/cv.pdf`}
               download="Hikmet_Alanli_CV.pdf"
               className="btn-nav-cv"
-              target="_blank"
-              rel="noopener noreferrer"
+              aria-label={lang === 'tr' ? 'CV PDF dosyasını indir' : 'Download CV PDF'}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -116,7 +149,8 @@ function App() {
         </div>
       </header>
 
-      <main className="main-content">
+      <a className="skip-link" href="#main-content">{lang === 'tr' ? 'Ana içeriğe geç' : 'Skip to main content'}</a>
+      <main id="main-content" className="main-content">
         {/* HERO SECTION */}
         <section id="hero" className="hero-section">
           <div className="hero-grid">
@@ -184,6 +218,7 @@ function App() {
                   />
                 </div>
               </div>
+              <ProjectArtwork id="siha" lang={lang} compact />
             </div>
           </div>
         </section>
@@ -245,6 +280,28 @@ function App() {
           </div>
         </section>
 
+        <section id="education" className="section-block education-section">
+          <div className="section-header">
+            <span className="section-eyebrow font-mono">{"// EDUCATION"}</span>
+            <h2 className="section-title">{lang === 'tr' ? 'Eğitim' : 'Education'}</h2>
+          </div>
+          <article className="education-card">
+            <div>
+              <span className="section-eyebrow font-mono">{t.education.university.period}</span>
+              <h3>{t.education.university.name}</h3>
+              <p>{t.education.university.degree}</p>
+              <p>{t.education.university.location}</p>
+              <p>{t.education.university.note}</p>
+            </div>
+            <div className="education-meta">
+              <span className="gpa-chip">{t.education.university.gpa}</span>
+              <div className="language-list">
+                {t.education.languages.map(language => <span className="tech-chip" key={language.name}>{language.name} · {language.level}</span>)}
+              </div>
+            </div>
+          </article>
+        </section>
+
         <section id="skills" className="section-block">
           <div className="section-header">
             <span className="section-eyebrow font-mono">{"// ENGINEERING STACK"}</span>
@@ -252,7 +309,7 @@ function App() {
             <p className="section-subtitle">{t.skills.subtitle}</p>
           </div>
           <div className="skills-category-grid">
-            {t.skills.categories.map(category => (
+            {skillGroups.map(category => (
               <article className="skill-category-card" key={category.id}>
                 <div className="category-header">
                   <span className="section-eyebrow font-mono">{category.id.toUpperCase()}</span>
@@ -266,6 +323,13 @@ function App() {
                       <span className="skill-tag-badge">{skill.tag}</span>
                     </div>
                   ))}
+                </div>
+                <div className="skill-projects">
+                  <span className="skill-projects-label">{lang === 'tr' ? 'İlişkili projeler' : 'Related projects'}</span>
+                  {category.projects.map(projectId => {
+                    const project = allProjects.find(item => item.id === projectId);
+                    return project ? <button type="button" className="skill-project-link" key={project.id} onClick={() => setSelectedProject(project)}>{project.title}</button> : null;
+                  })}
                 </div>
               </article>
             ))}
@@ -296,13 +360,23 @@ function App() {
 
           <div className="projects-grid">
             {filteredProjects.map(proj => (
-              <button
+              <div
                 key={proj.id}
-                type="button"
                 className="project-card"
+                role="button"
+                tabIndex={0}
+                aria-haspopup="dialog"
+                aria-label={`${lang === 'tr' ? 'Proje ayrıntıları' : 'Project details'}: ${proj.title}`}
                 onClick={() => setSelectedProject(proj)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setSelectedProject(proj);
+                  }
+                }}
               >
                 <div className="proj-card-glow"></div>
+                <ProjectArtwork id={proj.id} lang={lang} compact />
                 <div className="proj-card-header">
                   <span className="proj-badge">{proj.badge}</span>
                   <span className="proj-cat font-mono">{proj.category}</span>
@@ -322,7 +396,7 @@ function App() {
 
                 <div className="proj-card-footer">
                   <span className="btn-read-more">
-                    {lang === 'tr' ? 'Detayları İncele' : 'View Architecture'}
+                    {lang === 'tr' ? 'Detayları İncele' : 'View project details'}
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M5 12h14" />
                       <path d="M12 5l7 7-7 7" />
@@ -330,7 +404,7 @@ function App() {
                   </span>
                   <span className="proj-arrow font-mono">↗</span>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </section>
@@ -356,7 +430,8 @@ function App() {
                   type="button"
                   className="copy-btn"
                   onClick={() => copyToClipboard(t.contact.email, 'email')}
-                  title="Kopyala"
+                  title={lang === 'tr' ? 'E-postayı kopyala' : 'Copy email'}
+                  aria-label={lang === 'tr' ? 'E-posta adresini kopyala' : 'Copy email address'}
                 >
                   {copiedField === 'email' ? '✓' : '❐'}
                 </button>
@@ -372,7 +447,8 @@ function App() {
                   type="button"
                   className="copy-btn"
                   onClick={() => copyToClipboard(t.contact.phone, 'phone')}
-                  title="Kopyala"
+                  title={lang === 'tr' ? 'Telefonu kopyala' : 'Copy phone'}
+                  aria-label={lang === 'tr' ? 'Telefon numarasını kopyala' : 'Copy phone number'}
                 >
                   {copiedField === 'phone' ? '✓' : '❐'}
                 </button>
@@ -423,6 +499,7 @@ function App() {
                   <input
                     type="text"
                     required
+                    aria-label={t.contact.formNamePlaceholder}
                     placeholder={t.contact.formNamePlaceholder}
                     value={contactForm.name}
                     onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
@@ -434,6 +511,7 @@ function App() {
                   <input
                     type="email"
                     required
+                    aria-label={t.contact.formEmailPlaceholder}
                     placeholder={t.contact.formEmailPlaceholder}
                     value={contactForm.email}
                     onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
@@ -445,6 +523,7 @@ function App() {
                   <input
                     type="text"
                     required
+                    aria-label={t.contact.formSubjectPlaceholder}
                     placeholder={t.contact.formSubjectPlaceholder}
                     value={contactForm.subject}
                     onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
@@ -456,6 +535,7 @@ function App() {
                   <textarea
                     rows={4}
                     required
+                    aria-label={t.contact.formMessagePlaceholder}
                     placeholder={t.contact.formMessagePlaceholder}
                     value={contactForm.message}
                     onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
@@ -472,8 +552,8 @@ function App() {
                 </button>
 
                 {formSent && (
-                  <div className="form-alert-success font-mono">
-                    ✓ E-posta istemciniz açılıyor... Teşekkürler!
+                  <div className="form-alert-success font-mono" role="status">
+                    {lang === 'tr' ? '✓ E-posta uygulamanız açılıyor… Teşekkürler.' : '✓ Opening your email app… Thank you.'}
                   </div>
                 )}
               </form>

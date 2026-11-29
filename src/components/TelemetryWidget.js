@@ -1,10 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 
+function createSeedLogs(lang) {
+  const time = new Date().toLocaleTimeString();
+  const tr = lang === 'tr';
+  return [
+    { id: 1, time, source: 'SIMULATED / MAVLink', text: tr ? 'Örnek SITL telemetrisi; gerçek araç bağlantısı yok.' : 'Sample SITL telemetry; no live vehicle connection.' },
+    { id: 2, time, source: 'SIMULATED / HSS', text: tr ? 'Sanal HSS bölgesi senaryo çizimidir.' : 'The virtual HSS zone is part of the demo scenario.' },
+    { id: 3, time, source: 'SIMULATED / ROS2', text: tr ? 'Konum ve olay akışı yerel olarak üretilir.' : 'Position and event stream are generated locally.' }
+  ];
+}
+
 export default function TelemetryWidget({ lang, data }) {
   const [activeMode, setActiveMode] = useState('siha'); // 'siha' | 'ika'
-  const [threatActive, setThreatActive] = useState(true);
+  const [threatActive, setThreatActive] = useState(false);
   const [emergencyManeuver, setEmergencyManeuver] = useState(false);
   const [lidarRange, setLidarRange] = useState(130);
+  const [isRunning, setIsRunning] = useState(true);
 
   const [telemetry, setTelemetry] = useState({
     altitude: 540,
@@ -17,11 +28,11 @@ export default function TelemetryWidget({ lang, data }) {
     fps: 60
   });
 
-  const [logs, setLogs] = useState([
-    { id: 1, time: '13:42:01', source: 'ArduPilot SITL', text: 'MAVLink otonom seyrüsefer modu devrede. WP2 doğrultusu.' },
-    { id: 2, time: '13:42:03', source: 'HSS Kaçınma Node', text: 'Sanal kısıtlı bölge (HSS) algılandı. Tehdit yarıçapı: 750m' },
-    { id: 3, time: '13:42:06', source: 'Agentic Copilot [MCP]', text: 'Spline rota revizyonu hesaplandı. Kaçınma açısı: +42° Sancak' }
-  ]);
+  const [logs, setLogs] = useState(() => createSeedLogs(lang));
+
+  useEffect(() => {
+    setLogs(createSeedLogs(lang));
+  }, [lang]);
 
   const canvasRef = useRef(null);
   const animStateRef = useRef({
@@ -69,6 +80,7 @@ export default function TelemetryWidget({ lang, data }) {
   useEffect(() => {
     let tickCount = 0;
     const interval = setInterval(() => {
+      if (!isRunning) return;
       tickCount++;
       setTelemetry(prev => {
         const u = animStateRef.current.uav;
@@ -90,13 +102,14 @@ export default function TelemetryWidget({ lang, data }) {
     }, 180);
 
     return () => clearInterval(interval);
-  }, [threatActive, emergencyManeuver, activeMode]);
+  }, [threatActive, emergencyManeuver, activeMode, isRunning]);
 
   // Main Canvas Rendering Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let animId;
 
     const state = animStateRef.current;
@@ -123,6 +136,7 @@ export default function TelemetryWidget({ lang, data }) {
     ];
 
     const render = () => {
+      if (!isRunning) return;
       const width = canvas.width;
       const height = canvas.height;
 
@@ -149,8 +163,8 @@ export default function TelemetryWidget({ lang, data }) {
       // Coordinate marks in corner
       ctx.font = '10px "JetBrains Mono", monospace';
       ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
-      ctx.fillText('LOC: 37°52\'41"N 32°29\'22"E // GRID: UTM-36N', 16, 20);
-      ctx.fillText('REF: SUIAT_SITL_ENVIRONMENT // ROS2: /foxy_bridge', 16, 34);
+      ctx.fillText(lang === 'tr' ? 'KONUM: YEREL SANAL GRID // SIM: AÇIK' : 'LOC: LOCAL VIRTUAL GRID // SIM: ON', 16, 20);
+      ctx.fillText(lang === 'tr' ? 'VERİ: YEREL SİMÜLASYON // ROS2: DEMO' : 'DATA: LOCAL SIMULATION // ROS2: DEMO', 16, 34);
 
       // =========================================================================
       // MODE 1: SİHA (İHA & HSS KAÇINMA SİMÜLASYONU)
@@ -218,10 +232,10 @@ export default function TelemetryWidget({ lang, data }) {
           // HSS Label
           ctx.fillStyle = '#fca5a5';
           ctx.font = 'bold 11px "JetBrains Mono", monospace';
-          ctx.fillText('⚠️ HSS HAVA SAVUNMA BATARYASI', hss.x - 90, hss.y - hss.radius - 8);
+          ctx.fillText(lang === 'tr' ? 'HSS TEHDİT ALANI (SİMÜLE)' : 'HSS THREAT ZONE (SIMULATED)', hss.x - 90, hss.y - hss.radius - 8);
           ctx.font = '10px "JetBrains Mono", monospace';
           ctx.fillStyle = 'rgba(248, 113, 113, 0.8)';
-          ctx.fillText('SANAL KISITLI BÖLGE (NO-FLY ENGAGEMENT ZONE)', hss.x - 120, hss.y - hss.radius + 6);
+          ctx.fillText(lang === 'tr' ? 'SANAL KISITLI BÖLGE' : 'VIRTUAL RESTRICTED ZONE', hss.x - 120, hss.y - hss.radius + 6);
         }
 
         // Draw Waypoint Circuit Line
@@ -401,10 +415,10 @@ export default function TelemetryWidget({ lang, data }) {
         // UAV HUD Label & Flight Vector
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
         ctx.fillStyle = '#00f0ff';
-        ctx.fillText('SUIAT SİHA [OTONOM]', uav.x + 22, uav.y - 12);
+        ctx.fillText(lang === 'tr' ? 'SİHA [SİMÜLASYON]' : 'UAV [SIMULATION]', uav.x + 22, uav.y - 12);
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`ALT: 540m | SPD: 124kt | WP${uavWpIndex + 1}`, uav.x + 22, uav.y + 4);
+        ctx.fillText(`${lang === 'tr' ? 'İRT' : 'ALT'}: 540m | ${lang === 'tr' ? 'HIZ' : 'SPD'}: 124kt | WP${uavWpIndex + 1}`, uav.x + 22, uav.y + 4);
 
         // Rival Target UAV with HUD tracking box
         const rUav = state.rivalUav;
@@ -427,7 +441,7 @@ export default function TelemetryWidget({ lang, data }) {
         ctx.strokeRect(-16, -16, 32, 32);
         ctx.font = '9px "JetBrains Mono", monospace';
         ctx.fillStyle = '#f43f5e';
-        ctx.fillText('RAKİP İHA [HEDEF]', -30, -22);
+        ctx.fillText(lang === 'tr' ? 'DİĞER İHA [SİMÜLE]' : 'OTHER UAV [SIMULATED]', -30, -22);
         ctx.fillText('D: 820m // 340kt', -30, 28);
         ctx.restore();
 
@@ -462,7 +476,7 @@ export default function TelemetryWidget({ lang, data }) {
 
           ctx.font = '9px "JetBrains Mono", monospace';
           ctx.fillStyle = '#64748b';
-          ctx.fillText(`ENGEL: ${obs.type.toUpperCase()}`, obs.x + 4, obs.y + obs.h / 2 + 3);
+          ctx.fillText(`${lang === 'tr' ? 'ENGEL' : 'OBSTACLE'}: ${obs.type.toUpperCase()}`, obs.x + 4, obs.y + obs.h / 2 + 3);
         });
 
         // UGV Global Nav Path Line
@@ -635,10 +649,10 @@ export default function TelemetryWidget({ lang, data }) {
         // UGV Status Label
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
         ctx.fillStyle = '#10b981';
-        ctx.fillText('İKA ROVER [ROS2_NAV2 NODE]', ugv.x + 22, ugv.y - 12);
+        ctx.fillText(lang === 'tr' ? 'İKA [SİMÜLASYON]' : 'UGV [SIMULATION]', ugv.x + 22, ugv.y - 12);
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText('TOPIC: /cmd_vel | LiDAR: 360° AKTİF', ugv.x + 22, ugv.y + 4);
+        ctx.fillText(lang === 'tr' ? 'KONU: /cmd_vel | LiDAR: 360° ETKİN' : 'TOPIC: /cmd_vel | LiDAR: 360° ACTIVE', ugv.x + 22, ugv.y + 4);
 
       // =========================================================================
       // MODE 3: AGENTIC AI COPILOT (VLM + YOLO + MCP MULTI-MODEL)
@@ -674,30 +688,30 @@ export default function TelemetryWidget({ lang, data }) {
         ctx.strokeRect(gX - 70, gY - 60, 65, 45);
         ctx.fillStyle = '#ef4444';
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.fillText('YOLO: RAKİP_İHA (96%)', gX - 70, gY - 66);
+        ctx.fillText(lang === 'tr' ? 'YOLO: HEDEF (SİMÜLE)' : 'YOLO: TARGET (SIMULATED)', gX - 70, gY - 66);
 
         // YOLO Box 2: Ground SAM Radar
         ctx.strokeStyle = '#f59e0b';
         ctx.strokeRect(gX + 20, gY + 15, 75, 50);
         ctx.fillStyle = '#f59e0b';
-        ctx.fillText('VLM: HSS_RADAR (92%)', gX + 20, gY + 10);
+        ctx.fillText(lang === 'tr' ? 'VLM: HSS RADAR (SİMÜLE)' : 'VLM: HSS RADAR (SIMULATED)', gX + 20, gY + 10);
 
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillStyle = '#c084fc';
-        ctx.fillText('GİMBAL FLIR EO/IR KAMERA // 1080p 60FPS', 28, 42);
+        ctx.fillText(lang === 'tr' ? 'KAMERA AKIŞI // ŞEMATİK DEMO' : 'CAMERA FEED // SCHEMATIC DEMO', 28, 42);
         ctx.restore();
 
         // Right: Agentic Decision Graph & ReAct Pipeline
         const graphX = width * 0.54;
         ctx.font = 'bold 12px "JetBrains Mono", monospace';
         ctx.fillStyle = '#c084fc';
-        ctx.fillText('AGENTIC COPILOT KARAR ZİNCİRİ (ReAct & MCP)', graphX, 42);
+        ctx.fillText(lang === 'tr' ? 'AI COPILOT KARAR AKIŞI (DEMO)' : 'AI COPILOT DECISION FLOW (DEMO)', graphX, 42);
 
         const steps = [
-          { name: '1. Girdi & Telemetri', desc: 'YOLO + VLM + ArduPilot verisi tek akışta', status: 'TAMAMLANDI' },
-          { name: '2. ChromaDB RAG Sorgusu', desc: 'Sanal kısıtlı bölge kuralları & kaçınma protokolü', status: 'AKTİF' },
-          { name: '3. ReAct Ajan Akıl Yürütme', desc: 'Düşünce: "HSS tehdit menzili ihlali, rota revize edilmeli"', status: 'İŞLENİYOR' },
-          { name: '4. MCP Araç Çağrısı (Tool)', desc: 'mcp://drone/set_evasive_spline(heading=285°)', status: 'BEKLEMEDE' }
+          { name: lang === 'tr' ? '1. Girdi ve telemetri' : '1. Input and telemetry', desc: 'YOLO + VLM + ArduPilot', status: 'DEMO' },
+          { name: '2. ChromaDB RAG', desc: lang === 'tr' ? 'Bağlam arama (temsili)' : 'Context retrieval (illustrative)', status: 'DEMO' },
+          { name: '3. ReAct', desc: lang === 'tr' ? 'Ajan akıl yürütme (temsili)' : 'Agent reasoning (illustrative)', status: 'DEMO' },
+          { name: '4. MCP', desc: lang === 'tr' ? 'Araç çağrısı (temsili)' : 'Tool call (illustrative)', status: 'DEMO' }
         ];
 
         steps.forEach((st, i) => {
@@ -731,24 +745,24 @@ export default function TelemetryWidget({ lang, data }) {
     render();
 
     return () => cancelAnimationFrame(animId);
-  }, [activeMode, threatActive, emergencyManeuver, lidarRange]);
+  }, [activeMode, threatActive, emergencyManeuver, lidarRange, isRunning, lang]);
 
   const handleModeChange = (mode) => {
     setActiveMode(mode);
     const time = new Date().toLocaleTimeString();
     if (mode === 'siha') {
       setLogs(prev => [
-        { id: Date.now(), time, source: 'SUIAT SİHA', text: 'Uçuş kontrolörü ArduPilot SITL telemetrisi aktif. HSS kaçınma algoritmaları devrede.' },
+        { id: Date.now(), time, source: 'SIMULATED / UAV', text: lang === 'tr' ? 'ArduPilot SITL örnek akışı seçildi; gerçek bağlantı yok.' : 'ArduPilot SITL sample stream selected; no live connection.' },
         ...prev.slice(0, 4)
       ]);
     } else if (mode === 'ika') {
       setLogs(prev => [
-        { id: Date.now(), time, source: 'ROS2 İKA', text: 'LiDAR 360° ray-casting başladı. /cmd_vel üzerinden tekerlek açıları kontrol ediliyor.' },
+        { id: Date.now(), time, source: 'SIMULATED / UGV', text: lang === 'tr' ? 'ROS2/LiDAR örnek akışı seçildi; gerçek bağlantı yok.' : 'ROS2/LiDAR sample stream selected; no live connection.' },
         ...prev.slice(0, 4)
       ]);
     } else {
       setLogs(prev => [
-        { id: Date.now(), time, source: 'Agentic Copilot', text: 'Model Context Protocol (MCP) üzerinden LLM karar döngüsü tetiklendi.' },
+        { id: Date.now(), time, source: 'SIMULATED / AI', text: lang === 'tr' ? 'AI akış şeması görüntüleniyor; model çağrısı yapılmıyor.' : 'AI flow diagram selected; no model call is made.' },
         ...prev.slice(0, 4)
       ]);
     }
@@ -758,13 +772,14 @@ export default function TelemetryWidget({ lang, data }) {
     setEmergencyManeuver(true);
     const time = new Date().toLocaleTimeString();
     setLogs(prev => [
-      { id: Date.now(), time, source: 'ACİL KAÇINMA', text: 'Yüksek-G kaçınma manevrası tetiklendi! Termal flare savunması bırakıldı.' },
+      { id: Date.now(), time, source: 'SIMULATED / MANEUVER', text: lang === 'tr' ? 'Örnek kaçınma manevrası tetiklendi.' : 'Sample evasion maneuver triggered.' },
       ...prev.slice(0, 4)
     ]);
     setTimeout(() => setEmergencyManeuver(false), 3500);
   };
 
   const resetScenario = () => {
+    setIsRunning(true);
     setThreatActive(false);
     setEmergencyManeuver(false);
     setLidarRange(130);
@@ -795,14 +810,14 @@ export default function TelemetryWidget({ lang, data }) {
             className={`pill-btn ${activeMode === 'siha' ? 'active' : ''}`}
             onClick={() => handleModeChange('siha')}
           >
-            🛸 SİHA (Uçak & HSS Kaçınma)
+            {lang === 'tr' ? 'SİHA (HSS kaçınma)' : 'UAV (HSS avoidance)'}
           </button>
           <button
             type="button"
             className={`pill-btn ${activeMode === 'ika' ? 'active' : ''}`}
             onClick={() => handleModeChange('ika')}
           >
-            🚙 İKA (Araç & ROS2 LiDAR)
+            {lang === 'tr' ? 'İKA (ROS2 ve LiDAR)' : 'UGV (ROS2 and LiDAR)'}
           </button>
         </div>
       </div>
@@ -810,13 +825,13 @@ export default function TelemetryWidget({ lang, data }) {
       {/* Top Telemetry Gauges HUD Bar */}
       <div className="metrics-grid">
         <div className="metric-box">
-          <span className="metric-label">{lang === 'tr' ? 'İRTİFA (ALT)' : 'ALTITUDE'}</span>
+          <span className="metric-label">{lang === 'tr' ? 'İRTİFA' : 'ALTITUDE'}</span>
           <span className="metric-value font-mono">{telemetry.altitude} <small>m</small></span>
           <div className="metric-bar"><div style={{ width: `${Math.min(100, (telemetry.altitude / 650) * 100)}%` }}></div></div>
         </div>
 
         <div className="metric-box">
-          <span className="metric-label">{lang === 'tr' ? 'HIZ (SPEED)' : 'AIRSPEED'}</span>
+          <span className="metric-label">{lang === 'tr' ? 'HIZ' : 'AIRSPEED'}</span>
           <span className="metric-value font-mono">{telemetry.speed} <small>km/h</small></span>
           <div className="metric-bar"><div style={{ width: `${Math.min(100, (telemetry.speed / 160) * 100)}%` }}></div></div>
         </div>
@@ -826,16 +841,16 @@ export default function TelemetryWidget({ lang, data }) {
           <span className={`metric-value font-mono ${emergencyManeuver ? 'text-amber' : ''}`}>
             {telemetry.gForce}
           </span>
-          <span className="metric-sub font-mono">{emergencyManeuver ? 'YÜKSEK-G MANEVRA' : 'STABİL'}</span>
+          <span className="metric-sub font-mono">{emergencyManeuver ? (lang === 'tr' ? 'YÜKSEK-G MANEVRA' : 'HIGH-G MANEUVER') : (lang === 'tr' ? 'SİMÜLASYON' : 'SIMULATION')}</span>
         </div>
 
         <div className="metric-box">
-          <span className="metric-label">{lang === 'tr' ? 'HSS TEHDİT MESAFESİ' : 'HSS DISTANCE'}</span>
-          <span className={`metric-value font-mono ${threatActive && telemetry.threatDistance < 320 ? 'text-amber' : ''}`}>
-            {threatActive ? `${telemetry.threatDistance} m` : 'GÜVENLİ (CLEAR)'}
+          <span className="metric-label">{activeMode === 'siha' ? (lang === 'tr' ? 'HSS BÖLGESİ' : 'HSS ZONE') : (lang === 'tr' ? 'LİDAR MENZİLİ' : 'LIDAR RANGE')}</span>
+          <span className={`metric-value font-mono ${activeMode === 'siha' && threatActive && telemetry.threatDistance < 320 ? 'text-amber' : ''}`}>
+            {activeMode === 'ika' ? `${lidarRange} m` : (threatActive ? `${telemetry.threatDistance} m` : (lang === 'tr' ? 'KAPALI' : 'OFF'))}
           </span>
           <span className="metric-sub font-mono">
-            {threatActive ? (telemetry.threatDistance < 320 ? '⚠️ KİLİT MENZİLİNDE' : 'GÜVENLİ KORİDOR') : 'TEHDİT YOK'}
+            {activeMode === 'ika' ? (lang === 'tr' ? '360° TARAMA · SİMÜLE' : '360° SCAN · SIMULATED') : (threatActive ? (telemetry.threatDistance < 320 ? (lang === 'tr' ? 'YAKIN BÖLGE' : 'NEAR ZONE') : (lang === 'tr' ? 'SANAL HSS ALANI' : 'VIRTUAL HSS ZONE')) : (lang === 'tr' ? 'BÖLGE KAPALI' : 'ZONE OFF'))}
           </span>
         </div>
       </div>
@@ -847,20 +862,27 @@ export default function TelemetryWidget({ lang, data }) {
           width={760}
           height={380}
           className="mission-canvas"
+          role="img"
+          aria-label={lang === 'tr' ? 'SİHA ve İKA için yerel telemetri simülasyonu' : 'Local telemetry simulation for UAV and UGV modes'}
         />
 
         {/* Viewport Top HUD Overlay */}
         <div className="mission-hud-overlay">
           <div className="hud-badge font-mono">
             <span className="hud-dot"></span>
-            <span>{activeMode === 'siha' ? 'SİHA SITL SIM: ARDUPILOT + GAZEBO' : 'İKA ROS2 SİMÜLASYONU: NAV2 COSTMAP'}</span>
+            <span>{activeMode === 'siha' ? (lang === 'tr' ? 'SİHA SİMÜLASYONU: ARDUPILOT + GAZEBO' : 'UAV SIMULATION: ARDUPILOT + GAZEBO') : (lang === 'tr' ? 'İKA SİMÜLASYONU: ROS2 + NAV2' : 'UGV SIMULATION: ROS2 + NAV2')}</span>
           </div>
-          <div className="hud-fps font-mono">60 FPS // HD TACTICAL</div>
+          <div className="hud-fps font-mono">{lang === 'tr' ? 'YEREL CANVAS // SİMÜLE' : 'LOCAL CANVAS // SIMULATED'}</div>
         </div>
 
         {/* Interactive Action Control Toolbar */}
         <div className="mission-controls-bar">
           <button type="button" className="action-secondary-btn" onClick={resetScenario}>{lang === 'tr' ? 'Senaryoyu Sıfırla' : 'Reset Scenario'}</button>
+          <button type="button" className="action-secondary-btn" aria-pressed={isRunning} onClick={() => {
+            const nextRunning = !isRunning;
+            setIsRunning(nextRunning);
+            setLogs(prev => [{ id: Date.now(), time: new Date().toLocaleTimeString(), source: 'SIMULATOR', text: lang === 'tr' ? (nextRunning ? 'Simülasyon senaryosu başlatıldı.' : 'Simülasyon senaryosu duraklatıldı.') : (nextRunning ? 'Simulation scenario started.' : 'Simulation scenario paused.') }, ...prev.slice(0, 4)]);
+          }}>{isRunning ? (lang === 'tr' ? 'Senaryoyu Duraklat' : 'Pause Scenario') : (lang === 'tr' ? 'Senaryoyu Başlat' : 'Start Scenario')}</button>
           {activeMode === 'siha' && (
             <>
               <button
@@ -868,7 +890,7 @@ export default function TelemetryWidget({ lang, data }) {
                 className={`action-toggle-btn ${threatActive ? 'threat-active-btn' : 'threat-inactive-btn'}`}
                 onClick={() => setThreatActive(!threatActive)}
               >
-                {threatActive ? '⚠️ HSS Tehdit Bölgesi: AKTİF' : '🟢 HSS Tehdit Bölgesi: PASİF'}
+                {threatActive ? (lang === 'tr' ? 'HSS Tehdit Bölgesi: Açık' : 'HSS threat zone: On') : (lang === 'tr' ? 'HSS Tehdit Bölgesi: Kapalı' : 'HSS threat zone: Off')}
               </button>
 
               <button
@@ -901,9 +923,9 @@ export default function TelemetryWidget({ lang, data }) {
         <div className="logs-head">
           <span className="logs-icon">⚡</span>
           <span className="logs-title">{data.interactiveWidget.liveLogsTitle}</span>
-          <span className="logs-badge font-mono">CANLI MAVLink / ROS2 AKIŞI</span>
+          <span className="logs-badge font-mono">{lang === 'tr' ? 'SİMÜLE MAVLink / ROS2' : 'SIMULATED MAVLink / ROS2'}</span>
         </div>
-        <div className="logs-list font-mono">
+        <div className="logs-list font-mono" role="log" aria-live="polite" aria-relevant="additions text">
           {logs.map(log => (
             <div key={log.id} className="log-row">
               <span className="log-time">[{log.time}]</span>

@@ -181,11 +181,11 @@ export const cvData = {
           icon: 'Brain',
           description: 'Otonom ajanlar, copilot mimarileri, RAG ve çoklu model entegrasyonu',
           skills: [
-            { name: 'LLM & Agentic AI', level: 92, tag: 'ReAct, Tool Calling' },
-            { name: 'RAG & Vektör Arama', level: 90, tag: 'ChromaDB' },
-            { name: 'MCP (Model Context Protocol)', level: 88, tag: 'Araç Entegrasyonu' },
-            { name: 'VLM & YOLO Çoklu Model', level: 85, tag: 'Görsel Sahne Analizi' },
-            { name: 'Prompt Engineering & Flow', level: 90, tag: 'Karar Akışları' }
+            { name: 'LLM & Agentic AI', tag: 'ReAct, Tool Calling' },
+            { name: 'RAG & Vektör Arama', tag: 'ChromaDB' },
+            { name: 'MCP (Model Context Protocol)', tag: 'Araç Entegrasyonu' },
+            { name: 'VLM & YOLO Çoklu Model', tag: 'Görsel Sahne Analizi' },
+            { name: 'Prompt Engineering & Flow', tag: 'Karar Akışları' }
           ]
         },
         {
@@ -194,11 +194,11 @@ export const cvData = {
           icon: 'Compass',
           description: 'Hava ve kara araçları için simülasyon, seyrüsefer ve otonom karar sistemleri',
           skills: [
-            { name: 'ROS / ROS2', level: 88, tag: 'Node, Pub/Sub, Service' },
-            { name: 'ArduPilot SITL & Gazebo', level: 86, tag: 'Uçuş & Görev Simülasyonu' },
-            { name: 'HSS Kaçınma Algoritmaları', level: 90, tag: 'Sanal Kısıtlı Bölge / Path' },
-            { name: 'Görüntü İşleme & YOLO', level: 84, tag: 'Nesne Tespiti / Tracking' },
-            { name: 'Sensör Füzyonu & Telemetri', level: 82, tag: 'İHA / İKA Entegrasyonu' }
+            { name: 'ROS / ROS2', tag: 'Node, Pub/Sub, Service' },
+            { name: 'ArduPilot SITL & Gazebo', tag: 'Uçuş & Görev Simülasyonu' },
+            { name: 'HSS Kaçınma Algoritmaları', tag: 'Sanal Kısıtlı Bölge / Path' },
+            { name: 'Görüntü İşleme & YOLO', tag: 'Nesne Tespiti / Tracking' },
+            { name: 'Sensör Füzyonu & Telemetri', tag: 'İHA / İKA Entegrasyonu' }
           ]
         },
         {
@@ -207,11 +207,11 @@ export const cvData = {
           icon: 'Server',
           description: 'Katmanlı mimariler, kurumsal RESTful API\'ler ve veritabanı yönetimi',
           skills: [
-            { name: 'Python', level: 92, tag: 'AI, ROS2, Scripting' },
-            { name: 'C# & .NET', level: 88, tag: 'Backend, REST API' },
-            { name: 'RESTful API & Katmanlı Mimari', level: 86, tag: 'Enterprise SDLC' },
-            { name: 'SQL & İlişkisel Veritabanı', level: 85, tag: 'Şema & CRUD' },
-            { name: 'PyQt & Operatör UI', level: 85, tag: 'Masaüstü Arayüzü' }
+            { name: 'Python', tag: 'AI, ROS2, Scripting' },
+            { name: 'C# & .NET', tag: 'Backend, REST API' },
+            { name: 'RESTful API & Katmanlı Mimari', tag: 'Enterprise SDLC' },
+            { name: 'SQL & İlişkisel Veritabanı', tag: 'Şema & CRUD' },
+            { name: 'PyQt & Operatör UI', tag: 'Masaüstü Arayüzü' }
           ]
         },
         {
@@ -220,11 +220,11 @@ export const cvData = {
           icon: 'Cpu',
           description: 'Geliştirme araçları, yaşam döngüsü ve yabancı dil yetkinliği',
           skills: [
-            { name: 'Git & GitHub', level: 90, tag: 'Versiyon Kontrol' },
-            { name: 'Linux / Ubuntu & Shell', level: 86, tag: 'Geliştirme Ortamı' },
-            { name: 'SDLC & Çevik Süreçler', level: 85, tag: 'Yazılım Yaşam Döngüsü' },
-            { name: 'Sistem Entegrasyonu', level: 88, tag: 'Donanım / Yazılım Köprüsü' },
-            { name: 'İngilizce (B1)', level: 75, tag: 'Teknik Dokümantasyon & İletişim' }
+            { name: 'Git & GitHub', tag: 'Versiyon Kontrol' },
+            { name: 'Linux / Ubuntu & Shell', tag: 'Geliştirme Ortamı' },
+            { name: 'SDLC & Çevik Süreçler', tag: 'Yazılım Yaşam Döngüsü' },
+            { name: 'Sistem Entegrasyonu', tag: 'Donanım / Yazılım Köprüsü' },
+            { name: 'İngilizce (B1)', tag: 'Teknik Dokümantasyon & İletişim' }
           ]
         }
       ]
@@ -240,14 +240,6 @@ export const cvData = {
         gpa: 'GPA: 2.9 / 4.0',
         note: 'SUIAT SİHA ve Otonom Sistemler Takımı Aktif Üyesi'
       },
-      reference: {
-        title: 'Resmi Referans',
-        name: 'Sedat SARIKAYA',
-        role: 'Ar-Ge Teşvikleri Yönetimi Eksperi',
-        company: 'İnnova Bilişim Çözümleri A.Ş.',
-        email: 'ssarikaya@innova.com.tr',
-        phone: '+90 537 503 93 23'
-      },
       languages: [
         { name: 'Türkçe', level: 'Anadil', badge: 'Ana Dil' },
         { name: 'İngilizce', level: 'B1 Seviyesi', badge: 'Mesleki & Teknik Yetkinlik' }
@@ -255,7 +247,7 @@ export const cvData = {
     },
     contact: {
       title: 'İletişime Geçin',
-      subtitle: 'Savunma sanayii, otonom sistemler veya agentic AI projeleriniz için bana dilediğiniz zaman ulaşabilirsiniz.',
+      subtitle: 'Bana dilediğiniz zaman ulaşabilirsiniz.',
       phone: '+90 531 451 53 30',
       email: 'halanli025@gmail.com',
       location: 'Konya, Türkiye',
@@ -457,11 +449,11 @@ export const cvData = {
           icon: 'Brain',
           description: 'Autonomous agents, copilot architectures, RAG, and multimodal integration',
           skills: [
-            { name: 'LLM & Agentic AI', level: 92, tag: 'ReAct, Tool Calling' },
-            { name: 'RAG & Vector Search', level: 90, tag: 'ChromaDB' },
-            { name: 'MCP (Model Context Protocol)', level: 88, tag: 'Tool Integration' },
-            { name: 'VLM & YOLO Multimodal', level: 85, tag: 'Visual Scene Analysis' },
-            { name: 'Prompt Engineering & Flow', level: 90, tag: 'Decision Graph' }
+            { name: 'LLM & Agentic AI', tag: 'ReAct, Tool Calling' },
+            { name: 'RAG & Vector Search', tag: 'ChromaDB' },
+            { name: 'MCP (Model Context Protocol)', tag: 'Tool Integration' },
+            { name: 'VLM & YOLO Multimodal', tag: 'Visual Scene Analysis' },
+            { name: 'Prompt Engineering & Flow', tag: 'Decision Graph' }
           ]
         },
         {
@@ -470,11 +462,11 @@ export const cvData = {
           icon: 'Compass',
           description: 'Aerial & ground robotics simulation, navigation, and decision mechanisms',
           skills: [
-            { name: 'ROS / ROS2', level: 88, tag: 'Node, Pub/Sub, Service' },
-            { name: 'ArduPilot SITL & Gazebo', level: 86, tag: 'Flight & Mission Sim' },
-            { name: 'HSS Avoidance Algorithms', level: 90, tag: 'Virtual Restricted Zones' },
-            { name: 'Computer Vision & YOLO', level: 84, tag: 'Detection & Tracking' },
-            { name: 'Sensor Fusion & Telemetry', level: 82, tag: 'UAV / UGV Integration' }
+            { name: 'ROS / ROS2', tag: 'Node, Pub/Sub, Service' },
+            { name: 'ArduPilot SITL & Gazebo', tag: 'Flight & Mission Sim' },
+            { name: 'HSS Avoidance Algorithms', tag: 'Virtual Restricted Zones' },
+            { name: 'Computer Vision & YOLO', tag: 'Detection & Tracking' },
+            { name: 'Sensor Fusion & Telemetry', tag: 'UAV / UGV Integration' }
           ]
         },
         {
@@ -483,11 +475,11 @@ export const cvData = {
           icon: 'Server',
           description: 'Layered architectures, enterprise RESTful APIs, and database engineering',
           skills: [
-            { name: 'Python', level: 92, tag: 'AI, ROS2, Scripting' },
-            { name: 'C# & .NET', level: 88, tag: 'Backend, REST API' },
-            { name: 'RESTful API & Layered Arch', level: 86, tag: 'Enterprise SDLC' },
-            { name: 'SQL & Relational DBs', level: 85, tag: 'Schema & CRUD' },
-            { name: 'PyQt & Operator UI', level: 85, tag: 'Desktop Interface' }
+            { name: 'Python', tag: 'AI, ROS2, Scripting' },
+            { name: 'C# & .NET', tag: 'Backend, REST API' },
+            { name: 'RESTful API & Layered Arch', tag: 'Enterprise SDLC' },
+            { name: 'SQL & Relational DBs', tag: 'Schema & CRUD' },
+            { name: 'PyQt & Operator UI', tag: 'Desktop Interface' }
           ]
         },
         {
@@ -496,11 +488,11 @@ export const cvData = {
           icon: 'Cpu',
           description: 'Development toolchain, engineering lifecycle, and language proficiency',
           skills: [
-            { name: 'Git & GitHub', level: 90, tag: 'Version Control' },
-            { name: 'Linux / Ubuntu & Shell', level: 86, tag: 'Dev Environment' },
-            { name: 'SDLC & Agile Workflows', level: 85, tag: 'Lifecycle Management' },
-            { name: 'System Integration', level: 88, tag: 'Hardware/Software Bridge' },
-            { name: 'English (B1)', level: 75, tag: 'Technical Docs & Communication' }
+            { name: 'Git & GitHub', tag: 'Version Control' },
+            { name: 'Linux / Ubuntu & Shell', tag: 'Dev Environment' },
+            { name: 'SDLC & Agile Workflows', tag: 'Lifecycle Management' },
+            { name: 'System Integration', tag: 'Hardware/Software Bridge' },
+            { name: 'English (B1)', tag: 'Technical Docs & Communication' }
           ]
         }
       ]
@@ -515,14 +507,6 @@ export const cvData = {
         period: '2023 – 2027',
         gpa: 'GPA: 2.9 / 4.0',
         note: 'Active Member of SUIAT Combat UAV & Autonomous Systems Team'
-      },
-      reference: {
-        title: 'Professional Reference',
-        name: 'Sedat SARIKAYA',
-        role: 'R&D Incentives Management Expert',
-        company: 'İnnova Bilişim Çözümleri A.Ş.',
-        email: 'ssarikaya@innova.com.tr',
-        phone: '+90 537 503 93 23'
       },
       languages: [
         { name: 'Turkish', level: 'Native', badge: 'Mother Tongue' },

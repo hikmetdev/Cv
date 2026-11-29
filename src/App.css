@@ -1971,3 +1971,76 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Aerospace portfolio refresh */
+:root {
+  --bg-deep: #101827;
+  --bg-surface: #1b293b;
+  --bg-surface-elevated: #1b293b;
+  --bg-glass: rgba(27, 41, 59, .92);
+  --border-subtle: rgba(232, 237, 244, .13);
+  --border-focus: rgba(57, 143, 229, .7);
+  --accent-cyan: #398fe5;
+  --accent-cyan-dim: rgba(57, 143, 229, .14);
+  --accent-blue: #398fe5;
+  --accent-purple: #759ac1;
+  --accent-emerald: #68b99a;
+  --text-main: #e8edf4;
+  --text-muted: #a8b6c7;
+  --text-dim: #94a4b7;
+  --font-main: 'Inter', sans-serif;
+  --transition: all .2s ease;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body { background: #101827; color: #e8edf4; }
+.app-root { background: linear-gradient(rgba(16,24,39,.96),rgba(16,24,39,.98)), #101827; }
+.app-root::before { content: ''; position: absolute; inset: 0 0 auto; height: 880px; pointer-events: none; opacity: .19; background-image: linear-gradient(rgba(151,177,208,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(151,177,208,.13) 1px,transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom,#000,transparent); }
+.site-navbar { background: rgba(16,24,39,.94); border-bottom: 1px solid var(--border-subtle); backdrop-filter: blur(14px); }
+.nav-container,.main-content,.footer-container { max-width: 1180px; }
+.logo-bracket,.role-cyan,.section-eyebrow,.btn-read-more,.proj-arrow { color: #63a9f2; }
+.hero-section { min-height: 76vh; padding-top: 138px; }
+.hero-title,.section-title { letter-spacing: -.04em; }
+.hero-role-badge { border-color: rgba(57,143,229,.32); background: rgba(57,143,229,.1); }
+.btn-primary,.btn-nav-cv,.btn-submit { background: #398fe5; color: #fff; box-shadow: none; }
+.btn-primary:hover,.btn-nav-cv:hover,.btn-submit:hover { background: #2877c6; }
+.btn-secondary,.btn-outline,.timeline-card,.project-card,.contact-tile,.contact-form,.telemetry-card,.skill-category-card { background: #1b293b; border-color: rgba(232,237,244,.12); box-shadow: 0 12px 32px rgba(3,9,18,.16); }
+.project-card { display: flex; flex-direction: column; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; min-height: 270px; }
+.project-card:hover,.timeline-card:hover,.skill-category-card:hover { border-color: rgba(57,143,229,.55); transform: translateY(-3px); box-shadow: 0 16px 34px rgba(3,9,18,.26); }
+.proj-card-glow { background: linear-gradient(90deg,#398fe5,#6da9e7); height: 3px; opacity: .85; }
+.proj-title,.company-name,.category-title { color: #e8edf4; }
+.tag-pill,.tech-chip,.skill-tag-badge { background: rgba(57,143,229,.11); color: #a9d1fa; border-color: rgba(57,143,229,.2); }
+.skill-tags-list { display:flex; flex-direction:column; gap:10px; }
+.skill-item { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid rgba(232,237,244,.08); }
+.skill-name { color:#e8edf4; }
+.skill-tag-badge { font: .68rem 'JetBrains Mono',monospace; }
+.timeline-marker .marker-dot { background:#398fe5; box-shadow:0 0 0 5px rgba(57,143,229,.14); }
+input,textarea { color:#e8edf4; }
+:focus-visible { outline: 3px solid #80b9f3 !important; outline-offset: 3px; }
+button { font: inherit; }
+@media (max-width: 760px) {
+ .nav-links { gap:12px; overflow-x:auto; max-width:44vw; }
+ .nav-links a { white-space:nowrap; font-size:.76rem; }
+ .hero-section { padding-top:120px; min-height:auto; }
+ .hero-grid { gap:36px; }
+ .hero-cta-row { flex-wrap:wrap; }
+ .skills-category-grid,.projects-grid,.contact-grid { grid-template-columns:1fr; }
+ .project-card { min-height:230px; }
+ .telemetry-mode-pills { flex-wrap:wrap; }
+ .mission-canvas { width:100%; height:auto; }
+}
+@media (max-width: 480px) {
+ .nav-container { padding-left:16px; padding-right:16px; }
+ .nav-links { display:none; }
+ .nav-actions { gap:8px; }
+ .btn-nav-cv { padding:9px 11px; }
+ .main-content { padding-left:16px; padding-right:16px; }
+ .hero-title { font-size:clamp(2.4rem,12vw,4rem); }
+ .section-block { padding-top:64px; padding-bottom:32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+.simulation-disclosure { color:#a9c3df; font: .7rem 'JetBrains Mono',monospace; margin-top:6px; }
+.mission-controls-bar { display:flex; flex-wrap:wrap; gap:8px; }
+.skill-category-card { min-width:0; }
+.project-card:focus-visible { outline-offset:4px; }

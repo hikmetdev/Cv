@@ -18,6 +18,13 @@ function App() {
   const t = cvData[lang];
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = lang === 'tr'
+      ? 'Hikmet Alanlı | Havacılık, Yapay Zekâ ve Robotik Mühendisliği'
+      : 'Hikmet Alanlı | Aerospace, AI & Robotics Engineering';
+  }, [lang]);
+
+  useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
     };
@@ -64,7 +71,8 @@ function App() {
             <a href="#about">{t.nav.about}</a>
             <a href="#telemetry">Simülatör</a>
             <a href="#experience">{t.nav.experience}</a>
-            <a href="#projects">{t.nav.projects}</a>
+          <a href="#skills">{t.nav.skills}</a>
+          <a href="#projects">{t.nav.projects}</a>
             <a href="#contact">{t.nav.contact}</a>
           </nav>
 
@@ -237,6 +245,33 @@ function App() {
           </div>
         </section>
 
+        <section id="skills" className="section-block">
+          <div className="section-header">
+            <span className="section-eyebrow font-mono">{"// ENGINEERING STACK"}</span>
+            <h2 className="section-title">{t.skills.title}</h2>
+            <p className="section-subtitle">{t.skills.subtitle}</p>
+          </div>
+          <div className="skills-category-grid">
+            {t.skills.categories.map(category => (
+              <article className="skill-category-card" key={category.id}>
+                <div className="category-header">
+                  <span className="section-eyebrow font-mono">{category.id.toUpperCase()}</span>
+                  <h3 className="category-title">{category.title}</h3>
+                  <p className="category-desc">{category.description}</p>
+                </div>
+                <div className="skill-tags-list">
+                  {category.skills.map(skill => (
+                    <div className="skill-item" key={skill.name}>
+                      <span className="skill-name">{skill.name}</span>
+                      <span className="skill-tag-badge">{skill.tag}</span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         {/* FEATURED PROJECTS */}
         <section id="projects" className="section-block">
           <div className="section-header">
@@ -261,8 +296,9 @@ function App() {
 
           <div className="projects-grid">
             {filteredProjects.map(proj => (
-              <div
+              <button
                 key={proj.id}
+                type="button"
                 className="project-card"
                 onClick={() => setSelectedProject(proj)}
               >
@@ -294,7 +330,7 @@ function App() {
                   </span>
                   <span className="proj-arrow font-mono">↗</span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </section>

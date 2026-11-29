@@ -764,6 +764,19 @@ export default function TelemetryWidget({ lang, data }) {
     setTimeout(() => setEmergencyManeuver(false), 3500);
   };
 
+  const resetScenario = () => {
+    setThreatActive(false);
+    setEmergencyManeuver(false);
+    setLidarRange(130);
+    animStateRef.current.uav.x = 140;
+    animStateRef.current.uav.y = 220;
+    animStateRef.current.uav.angle = 0;
+    animStateRef.current.ugv.x = 100;
+    animStateRef.current.ugv.y = 190;
+    setTelemetry({ altitude: 540, speed: activeMode === 'siha' ? 124 : 28, heading: 48, threatDistance: 999, gForce: '2.4 G', status: 'SIMULATION', activeNode: '/sim/demo', fps: 60 });
+    setLogs([{ id: Date.now(), time: new Date().toLocaleTimeString(), source: 'SIMULATOR', text: lang === 'tr' ? 'Senaryo sıfırlandı. Tüm telemetri yerel simülasyon verisidir.' : 'Scenario reset. All telemetry is local simulation data.' }]);
+  };
+
   return (
     <div className="telemetry-card">
       <div className="telemetry-header">
@@ -772,6 +785,7 @@ export default function TelemetryWidget({ lang, data }) {
           <div>
             <h3 className="telemetry-title">{data.interactiveWidget.title}</h3>
             <p className="telemetry-sub">{data.interactiveWidget.subtitle}</p>
+            <p className="simulation-disclosure">{lang === 'tr' ? 'DEMO SİMÜLASYONU · Gerçek araca veya telemetri bağlantısı yoktur.' : 'SIMULATION DEMO · No live vehicle or telemetry connection.'}</p>
           </div>
         </div>
 
@@ -846,6 +860,7 @@ export default function TelemetryWidget({ lang, data }) {
 
         {/* Interactive Action Control Toolbar */}
         <div className="mission-controls-bar">
+          <button type="button" className="action-secondary-btn" onClick={resetScenario}>{lang === 'tr' ? 'Senaryoyu Sıfırla' : 'Reset Scenario'}</button>
           {activeMode === 'siha' && (
             <>
               <button

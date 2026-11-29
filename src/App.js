@@ -23,9 +23,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = isTr
-      ? 'Hikmet Alanlı | Otonom Sistemler, Robotik & Yapay Zekâ Mühendisliği'
-      : 'Hikmet Alanlı | Aerospace, AI & Robotics Engineering';
+    document.title = 'Hikmet Alanlı';
     const description = isTr
       ? 'Hikmet Alanlı mühendislik portföyü: TEKNOFEST Savaşan İHA (SİHA), İKA, bilgisayarlı görü, otonom sistemler ve yapay zekâ projeleri.'
       : 'Hikmet Alanlı engineering portfolio: TEKNOFEST Combat UAV (SİHA), UGV, computer vision, autonomous systems, and AI software engineering.';

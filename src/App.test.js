@@ -85,7 +85,7 @@ test('language switch updates document language and navigation', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'EN' }));
   expect(document.documentElement.lang).toBe('en');
-  expect(document.title).toContain('Aerospace, AI & Robotics');
+  expect(document.title).toBe('Hikmet Alanlı');
   expect(screen.getByRole('link', { name: 'Explore Projects' })).toBeInTheDocument();
   expect(screen.getByText(/No live vehicle or telemetry connection/)).toBeInTheDocument();
 
